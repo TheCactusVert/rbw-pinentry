@@ -4,7 +4,15 @@ use anyhow::{Result, anyhow};
 use clap::{Parser, Subcommand};
 use keyring_core::Entry;
 use rpassword::prompt_password;
+
+#[cfg(feature = "termux")]
+use termux_keyring_store::Store;
+
+#[cfg(feature = "zbus")]
 use zbus_secret_service_keyring_store::Store;
+
+#[cfg(all(feature = "termux", feature = "zbus"))]
+compile_error!("feature \"termux\" and feature \"zbus\" cannot be enabled at the same time");
 
 #[derive(Subcommand)]
 enum Commands {

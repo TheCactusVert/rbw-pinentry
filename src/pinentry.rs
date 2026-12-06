@@ -3,6 +3,7 @@ use std::io::{self, BufRead, Write};
 use anyhow::Result;
 use keyring_core::Entry;
 use lazy_regex::regex_captures;
+#[cfg(feature = "zbus")]
 use notify_rust::Notification;
 use percent_encoding::{CONTROLS, percent_encode};
 
@@ -88,6 +89,7 @@ pub fn exec(entry: &Entry) -> Result<()> {
                             write_ok(&mut handle)?;
                         }
                         Err(_e) => {
+                            #[cfg(feature = "zbus")]
                             Notification::new()
                                 .summary("rbw - Master password doesn't exist")
                                 .body("Use 'rbw-pinentry store' to create a new entry.")
@@ -108,6 +110,7 @@ pub fn exec(entry: &Entry) -> Result<()> {
                 break;
             }
             Command::SETERROR(_e) => {
+                #[cfg(feature = "zbus")]
                 Notification::new()
                     .summary("rbw - Error")
                     .body(
